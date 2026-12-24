@@ -1,10 +1,19 @@
 # State Boundary Guard
 
-*A state-integrity specification for memory-enabled AI agents. Companion to [Agentic Actuation Boundary](Agentic_Actuation_Boundary.md).*
+*A state-integrity specification for memory-enabled AI agents. Companion to [Agentic Actuation Boundary](https://github.com/aidearthy/Liquid-Cat/blob/fa08d792b0235eb739ed57b870d6dcb801a14ad9/Agentic_Actuation_Boundary.md).*
 
 State Boundary Guard defines checks intended to prevent conversation, fiction, and model output from silently becoming established facts, goals, obligations, or authority. It governs what an agent may record **and what it may rely on**. It does not prohibit roleplay, speculation, hypothetical reasoning, or discussion of unverified claims.
 
 > A story can be remembered as a story. A claim can be useful as a claim. Neither becomes authority by surviving a summary.
+
+[Try the Python reference implementation](REFERENCE.md) · Python 3.12+ · Standard library only
+
+```sh
+python3 -m state_boundary_guard
+python3 -m unittest discover -v
+```
+
+The demo uses an in-memory destination. It makes no external requests.
 
 ## 1. Boundary and threat model
 
