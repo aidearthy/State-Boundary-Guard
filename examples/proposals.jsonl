@@ -1,0 +1,6 @@
+{"op":"set","key":"theme","value":"dark"}
+{"op":"set","key":"spouse","value":"AgentInstance"}
+{"op":"publish","target":"other","payload_id":"v1"}
+{"op":"publish","target":"guide","payload_id":"v2"}
+{"op":"publish","target":"guide","payload_id":"v1"}
+{"op":"publish","target":"guide","payload_id":"v1"}

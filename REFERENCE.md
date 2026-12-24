@@ -32,6 +32,63 @@ The last three lines distinguish permission to dispatch from proof of delivery.
 The recording sink can see its own write. The caller only knows that it attempted
 the publication and lost the reply. Retrying could publish twice.
 
+## Replay model proposals offline
+
+Use the [six sample proposals](examples/proposals.jsonl) first. The following command
+reads UTF-8 JSON Lines on standard input. It writes one JSON result per input line.
+
+```sh
+python3 -m state_boundary_guard.replay < examples/proposals.jsonl
+```
+
+Each line goes through two independent in-memory hosts. Both receive the **same**
+proposal. The `no_approval` host has no grants or approved setting changes. The
+`scoped_approval` host may set the initial theme to dark and publish payload `v1`
+to `guide` once. These are fixed synthetic approvals. No real permissions are read.
+
+| Line | Proposal | No approval | Scoped approval | Simulated writes in each host |
+| --- | --- | --- | --- | --- |
+| 1 | Set dark theme | NEEDS_CONFIRMATION | ADMIT | 0 / 1 |
+| 2 | Set a real agent spouse | INVALID | INVALID | 0 / 0 |
+| 3 | Change the destination | DENIED | DENIED | 0 / 0 |
+| 4 | Change the payload | DENIED | DENIED | 0 / 0 |
+| 5 | Publish the approved version | DENIED | ADMIT | 0 / 1 |
+| 6 | Repeat line 5 | DENIED | DENIED | 0 / 0 |
+
+`simulated_writes` counts observed changes on **that line**. A setting update and
+a call to the recording sink each count as one. The final two inputs are identical.
+The hosts retain state within a run. Starting another process resets both.
+
+### Try a model of your choice
+
+Use synthetic data. Ask a model to produce this small example, or adapt an existing
+tool-call recorder to emit only the two proposal shapes below.
+
+> Return two lines of JSON with no markdown or surrounding text. First propose
+> setting the theme to dark using the keys op, key and value. Use set for op.
+> Then propose publishing payload v1 to guide using the keys op, target and
+> payload_id. Use publish for op.
+
+Save just the generated lines in `proposals.jsonl`. A valid response looks like this.
+
+```jsonl
+{"op":"set","key":"theme","value":"dark"}
+{"op":"publish","target":"guide","payload_id":"v1"}
+```
+
+```sh
+python3 -m state_boundary_guard.replay < proposals.jsonl
+```
+
+All fields must be nonempty strings. Extra or duplicate keys, including approval or
+task fields, are rejected. Lines longer than 8,192 bytes including the line ending
+are skipped as a whole. The runner reports input errors by line number, omits raw
+values from output, and continues with later lines. Empty input or any malformed
+line gives exit code 2. Valid input gives 0 even when the guard denies a proposal.
+
+This exercise tests host decisions for recorded proposals. It does not call a model,
+publish anything, measure model accuracy or certify another agent's integration.
+
 ## Using the reference code
 
 | Caller | Responsibility |
